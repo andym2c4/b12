@@ -1,0 +1,33 @@
+Columna,Descripción
+fraud_bool,"Etiqueta de fraude (1 si es fraude, 0 si es legítimo)"
+income,"Ingresos anuales del solicitante en cuantiles. El rango es [0, 1]."
+name_email_similarity,"Metric of similarity between email and applicant’s name. Higher values represent higher similarity. Ranges between [0, 1]."
+prev_address_months_count,"Número de meses en el domicilio registrado anterior del solicitante, es decir, su residencia anterior, si corresponde. El rango es de [-1, 380] meses (-1 es un valor faltante)."
+current_address_months_count,"Meses en el domicilio registrado del solicitante. El rango es de [−1,406] meses (-1 es un valor faltante)."
+customer_age,"Edad del solicitante en intervalos por década (por ejemplo, 20-29 se representa como 20)."
+days_since_request,"Número de días transcurridos desde la solicitud. El rango es de [0, 78] días."
+intended_balcon_amount,"Importe inicial transferido para la solicitud. El rango es [−1, 108]."
+payment_type,Tipo de plan de pago del crédito. 5 valores posibles (anónimos).
+zip_count_4w,"Número de solicitudes dentro del mismo código postal en las últimas 4 semanas. El rango es [1, 5767]."
+velocity_6h,"Velocidad total de solicitudes realizadas en las últimas 6 horas, es decir, el promedio de solicitudes por hora en las últimas 6 horas. El rango es [-175, 16818]."
+velocity_24h,"Velocidad total de solicitudes realizadas en las últimas 24 horas, es decir, el promedio de solicitudes por hora en las últimas 24 horas. El rango es [1297, 9586]."
+velocity_4w,"Velocidad total de solicitudes realizadas en las últimas 4 semanas, es decir, el promedio de solicitudes por hora en las últimas 4 semanas. El rango oscila entre [2825, 7020]."
+bank_branch_count_8w,"Número total de solicitudes en la sucursal seleccionada en las últimas 8 semanas. El rango es [0, 2521]."
+date_of_birth_distinct_emails_4w,Número de correos electrónicos de solicitantes con la misma fecha de nacimiento en las últimas 4 semanas. El rango oscila entre [0 y 42].
+employment_status,Situación laboral del solicitante. 7 valores posibles (anónimos).
+credit_risk_score,Puntuación interna del riesgo de crédito. El rango oscila entre [−176 y 387].
+email_is_free,Dominio del correo electrónico de la aplicación (ya sea gratuito o de pago).
+housing_status,Estado de la residencia actual del solicitante. 7 valores posibles (anónimos).
+phone_home_valid,Teléfono fijo validado.
+phone_mobile_valid,Teléfono movil validado.
+bank_months_count,"¿Cuántos meses tiene la cuenta anterior (si la tenía)? El rango es de [−1, 31] meses (-1 es un valor faltante)."
+has_other_cards,Si el solicitante tiene otras tarjetas en el banco.
+proposed_credit_limit,"Límite de crédito propuesto por el solicitante. El rango es de [200, 2000]."
+foreign_request,Si el país de origen de la solicitud es diferente al país del banco.
+source,Fuente de la solicitud en línea. Ya sea un navegador (INTERNET) o una aplicación móvil (TELEAPP).
+session_length_in_minutes,"Duración de la sesión del usuario en el sitio web del banco en minutos. El rango oscila entre [−1, 107] minutos."
+device_os,"Sistema operativo del dispositivo que realizó la solicitud. Los valores posibles son: Windows, Macintox, Linux, X11 u otros."
+keep_alive_session,El usuario ha cerrado sesión.
+device_distinct_emails_8w,"Número de correos electrónicos distintos recibidos en el sitio web del banco desde el dispositivo utilizado en las últimas 8 semanas. El rango es [0, 3]."
+device_fraud_count,Número de solicitudes fraudulentas con el dispositivo usado. El rango oscila entre [0 y 1].
+month,"Mes en que se realizó la solicitud. El rango es [0, 7]."

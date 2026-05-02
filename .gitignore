@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venvd/Ba
+#data:
+data/raw/Base.csv
+data/lab/*
+models/lda/modelos_lda_entrenados.pkl
+models/lda/resultados_lda_completo.csv
