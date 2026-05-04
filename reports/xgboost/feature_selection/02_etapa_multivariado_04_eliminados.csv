@@ -1,0 +1,3 @@
+iteracion,corr,ganadora,perdedora,prauc_oot_gan,prauc_oot_per,gini_oot_gan,gini_oot_per,criterio
+1,0.8231,device_os,flag_os_not_windows,0.0261,0.018,0.3277,0.1748,PR-AUC OOT
+2,0.8156,phone_validity,phone_home_valid,0.0201,0.0196,0.2322,0.2321,PR-AUC OOT

@@ -38,9 +38,8 @@ Construir un modelo de clasificación binaria supervisada que, evaluando las car
 
 | Modelo | Rol | Descripción |
 |--------|-----|-------------|
-| **LightGBM** | Principal | 3 variantes: baseline, cost-weighted, threshold optimizado |
-| **Regresión Logística** | Baseline explicable | Para auditoría y generación de Adverse Action Notices |
-| **CatBoost** | Alternativa | Manejo nativo de features categóricos anonimizados |
+| **XGBoost P5 v2 + Platt** | Principal | Modelo de 15 variables, calibracion Platt y politica C de 5 bandas |
+| **LDA** | Baseline explicable | Modelo lineal discriminante serializado para comparación y QA |
 
 ## 📈 Métricas
 
@@ -63,22 +62,26 @@ globalbank-fraud-detection/
 │   └── processed/              # Datos limpios y transformados
 │
 ├── notebooks/
-│   ├── 01_eda.ipynb            # Análisis exploratorio
-│   ├── 02_feature_engineering.ipynb
-│   ├── 03_modeling.ipynb       # Entrenamiento y experimentos
-│   └── 04_evaluation.ipynb     # Métricas, curvas, fairness
+│   ├── lda.ipynb
+│   ├── comparacion_modelos.ipynb
+│   ├── xgboost_01_eda.ipynb
+│   ├── xgboost_02_feature_selection.ipynb
+│   ├── xgboost_03_experimentos_profilaxis.ipynb
+│   └── xgboost_04_modelo_final.ipynb
 │
 ├── src/
-│   └── globalbank/
-│       ├── __init__.py
-│       ├── data.py             # Carga y preprocesamiento
-│       ├── features.py         # Feature engineering
-│       ├── model.py            # Pipeline de entrenamiento
-│       └── evaluate.py         # Métricas y evaluación
+│   └── modelos/
+│       ├── model_lda.py
+│       ├── model_xgboost.py
+│       ├── entrenar_xgboost.py
+│       └── evaluar_xgboost.py
 │
-├── models/                     # Modelos serializados (.joblib)
+├── models/
+│   ├── lda/
+│   └── xgboost/
 ├── reports/
-│   └── figures/                # Gráficos y visualizaciones
+│   ├── figures/                # Gráficos y visualizaciones
+│   └── xgboost/                # Reportes, importancias y políticas
 └── config/
     └── params.yaml             # Hiperparámetros y configuración
 ```
@@ -97,21 +100,24 @@ uv sync
 ## 🚀 Uso
 
 ```bash
-# Ejecutar EDA
-uv run jupyter lab notebooks/01_eda.ipynb
+# Ejecutar EDA XGBoost
+uv run jupyter lab notebooks/xgboost_01_eda.ipynb
 
-# Entrenar modelo
-uv run python -m globalbank.model
+# Generar split comun para LDA, XGBoost y nuevos modelos
+uv run python -m src.datos.preparar_split
 
-# Evaluar resultados
-uv run python -m globalbank.evaluate
+# Entrenar XGBoost final P5 v2
+uv run python -m src.modelos.entrenar_xgboost
+
+# Evaluar XGBoost final P5 v2
+uv run python -m src.modelos.evaluar_xgboost
 ```
 
 ## 🔬 Decisiones Técnicas Clave
 
-- **Split temporal obligatorio**: meses 0–5 para entrenamiento, 6–7 para test (no aleatorio)
+- **Split comun de modelamiento**: mes 7 como OOT; meses 0–6 se dividen 70/30 en Train/Test, estratificado por `month + fraud_bool`
 - **Manejo de desbalance**: class weights, no SMOTE
-- **Cost-sensitive learning**: pesos proporcionales a `proposed_credit_limit`
+- **Politica operativa XGBoost v2**: politica C de 5 bandas; intervencion real en `5_MUY_ALTO`, `4_ALTO` y `3_MEDIO`
 - **Variables sensibles** (`customer_age`, `income`, `employment_status`, `housing_status`): solo para análisis de fairness, nunca como features de predicción
 
 ## ⚠️ Riesgos Documentados

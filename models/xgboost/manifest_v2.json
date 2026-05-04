@@ -1,0 +1,79 @@
+{
+    "model_name": "xgb_fraude_p5_v2",
+    "source_notebook": "notebooks/xgboost_04_modelo_final.ipynb",
+    "model_artifact": "models/xgboost/xgb_fraude_p5_v2.json",
+    "calibrator_artifact": "models/xgboost/platt_calibrator_v2.pkl",
+    "features_artifact": "models/xgboost/features_p5_v2.json",
+    "best_params_artifact": "models/xgboost/best_params_optuna_v2.json",
+    "policy_artifact": "models/xgboost/policy_c_cutoffs_v2.json",
+    "policy_name": "policy_c_5_bandas",
+    "policy_c_cutoffs": {
+        "P_BAJO": 0.003369244960817968,
+        "P_MEDIO": 0.009734284051707186,
+        "P_ALTO": 0.025228770368165513,
+        "P_MUY_ALTO": 0.06253300343865646
+    },
+    "policy_percentiles": {
+        "P_BAJO": 0.50,
+        "P_MEDIO": 0.75,
+        "P_ALTO": 0.90,
+        "P_MUY_ALTO": 0.97
+    },
+    "target": "fraud_bool",
+    "oot_month": 7,
+    "features": [
+        "proposed_credit_limit",
+        "device_os",
+        "name_email_similarity",
+        "current_address_months_count",
+        "keep_alive_session",
+        "phone_validity",
+        "credit_to_income_ratio",
+        "flag_prev_address_missing",
+        "email_is_free",
+        "velocity_ratio_6h_24h",
+        "has_other_cards",
+        "days_since_request",
+        "bank_months_count",
+        "intended_balcon_amount",
+        "prev_address_months_count"
+    ],
+    "categorical_mappings": {
+        "device_os": {
+            "linux": 0,
+            "macintosh": 1,
+            "other": 2,
+            "windows": 3,
+            "x11": 4
+        }
+    },
+    "final_model_params": {
+        "objective": "binary:logistic",
+        "eval_metric": [
+            "auc",
+            "aucpr"
+        ],
+        "eta": 0.05,
+        "max_depth": 3,
+        "subsample": 0.8,
+        "colsample_bytree": 0.7,
+        "min_child_weight": 30,
+        "reg_lambda": 10,
+        "reg_alpha": 5,
+        "random_state": 123,
+        "n_estimators": 300
+    },
+    "platt_calibrator": {
+        "coef": 1.0818,
+        "intercept": -4.4762
+    },
+    "oot_metrics": {
+        "gini": 0.740018,
+        "pr_auc": 0.157887
+    },
+    "policy_c_oot_metrics": {
+        "tpr": 0.7675,
+        "fpr": 0.1973,
+        "pct_intervenido": 0.2057
+    }
+}

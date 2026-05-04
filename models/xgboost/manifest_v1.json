@@ -1,0 +1,48 @@
+{
+    "model_name": "xgb_fraude_p8_optuna_v1",
+    "source_notebook": "notebooks/xgboost_04_modelo_final.ipynb",
+    "model_artifact": "models/xgboost/xgb_fraude_p8_optuna_v1.json",
+    "calibrator_artifact": "models/xgboost/platt_calibrator_v1.pkl",
+    "features_artifact": "models/xgboost/features_p8_v1.json",
+    "best_params_artifact": "models/xgboost/best_params_optuna_v1.json",
+    "policy_artifact": "models/xgboost/policy_d_cutoffs_v1.json",
+    "policy_d_cutoffs": {
+        "P_MEDIO": 0.008420098148835162,
+        "P_ALTO": 0.021563203823285224,
+        "P_MUY_ALTO": 0.049110182512306436
+    },
+    "target": "fraud_bool",
+    "oot_month": 7,
+    "features": [
+        "proposed_credit_limit",
+        "device_os",
+        "current_address_months_count",
+        "keep_alive_session",
+        "phone_validity",
+        "flag_low_match_free_email",
+        "email_is_free",
+        "has_other_cards",
+        "bank_months_count"
+    ],
+    "categorical_mappings": {
+        "device_os": {
+            "linux": 0,
+            "macintosh": 1,
+            "other": 2,
+            "windows": 3,
+            "x11": 4
+        }
+    },
+    "platt_calibrator": {
+        "coef": 0.9906,
+        "intercept": -4.4915
+    },
+    "oot_metrics": {
+        "gini": 0.696155,
+        "pr_auc": 0.137259
+    },
+    "policy_d_oot_metrics": {
+        "tpr": 0.7570,
+        "fpr": 0.2165
+    }
+}

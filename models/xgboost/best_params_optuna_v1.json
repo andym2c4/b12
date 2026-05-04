@@ -1,0 +1,9 @@
+{
+    "eta": 0.06451799000353552,
+    "max_depth": 3,
+    "subsample": 0.7243310065333183,
+    "colsample_bytree": 0.5267212283246628,
+    "min_child_weight": 100,
+    "reg_lambda": 33.652147167646696,
+    "reg_alpha": 0.03706213889917802
+}

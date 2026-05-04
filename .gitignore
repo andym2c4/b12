@@ -13,3 +13,4 @@ data/raw/Base.csv
 data/lab/*
 models/lda/modelos_lda_entrenados.pkl
 models/lda/resultados_lda_completo.csv
+src/modelos/__pycache__
