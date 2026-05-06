@@ -1,0 +1,59 @@
+{
+    "model_name": "lgb_fraude_p5_v1",
+    "source_module": "src.modelos.entrenar_lgb",
+    "model_artifact": "models/lightgbm/lgb_fraude_p5_v1.pkl",
+    "calibrator_artifact": "models/lightgbm/platt_calibrator_v1.pkl",
+    "features_artifact": "models/lightgbm/features_p5_v1.json",
+    "policy_artifact": "models/lightgbm/policy_c_cutoffs_v1.json",
+    "policy_name": "policy_c_5_bandas",
+    "policy_cutoffs": {
+        "P_BAJO": 0.003076055710911221,
+        "P_MEDIO": 0.009878727619689697,
+        "P_ALTO": 0.027282738086830287,
+        "P_MUY_ALTO": 0.06437396220307912
+    },
+    "policy_percentiles": {
+        "P_BAJO": 0.5,
+        "P_MEDIO": 0.75,
+        "P_ALTO": 0.9,
+        "P_MUY_ALTO": 0.97
+    },
+    "target": "fraud_bool",
+    "oot_month": 7,
+    "features": [
+        "proposed_credit_limit",
+        "device_os",
+        "name_email_similarity",
+        "current_address_months_count",
+        "keep_alive_session",
+        "phone_validity",
+        "credit_to_income_ratio",
+        "flag_prev_address_missing",
+        "email_is_free",
+        "velocity_ratio_6h_24h",
+        "has_other_cards",
+        "days_since_request",
+        "bank_months_count",
+        "intended_balcon_amount",
+        "prev_address_months_count"
+    ],
+    "final_model_params": {
+        "objective": "binary",
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "subsample": 0.8,
+        "colsample_bytree": 0.7,
+        "min_child_samples": 30,
+        "reg_lambda": 10.0,
+        "reg_alpha": 5.0,
+        "n_estimators": 300,
+        "random_state": 123,
+        "verbosity": -1,
+        "scale_pos_weight": 93.06472251153102
+    },
+    "oot_metrics": {
+        "gini": 0.720886,
+        "pr_auc": 0.149237
+    }
+}
