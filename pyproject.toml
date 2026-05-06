@@ -8,6 +8,7 @@ dependencies = [
     "fastparquet>=2026.3.0",
     "imblearn>=0.0",
     "joblib>=1.5.0",
+    "lightgbm>=4.6.0",
     "matplotlib>=3.10.9",
     "numpy>=2.4.4",
     "optuna>=4.0.0",

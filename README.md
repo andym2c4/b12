@@ -39,6 +39,7 @@ Construir un modelo de clasificación binaria supervisada que, evaluando las car
 | Modelo | Rol | Descripción |
 |--------|-----|-------------|
 | **XGBoost P5 v2 + Platt** | Principal | Modelo de 15 variables, calibracion Platt y politica C de 5 bandas |
+| **LightGBM P5 v1 + Platt** | Challenger | Modelo de 15 variables, split comun y politica C para comparacion directa |
 | **LDA** | Baseline explicable | Modelo lineal discriminante serializado para comparación y QA |
 
 ## 📈 Métricas
@@ -72,12 +73,16 @@ globalbank-fraud-detection/
 ├── src/
 │   └── modelos/
 │       ├── model_lda.py
+│       ├── model_lgb.py
 │       ├── model_xgboost.py
+│       ├── entrenar_lgb.py
 │       ├── entrenar_xgboost.py
+│       └── evaluar_lgb.py
 │       └── evaluar_xgboost.py
 │
 ├── models/
 │   ├── lda/
+│   ├── lightgbm/
 │   └── xgboost/
 ├── reports/
 │   ├── figures/                # Gráficos y visualizaciones
@@ -111,6 +116,12 @@ uv run python -m src.modelos.entrenar_xgboost
 
 # Evaluar XGBoost final P5 v2
 uv run python -m src.modelos.evaluar_xgboost
+
+# Entrenar LightGBM final P5 v1
+uv run python -m src.modelos.entrenar_lgb
+
+# Evaluar LightGBM final P5 v1
+uv run python -m src.modelos.evaluar_lgb
 ```
 
 ## 🔬 Decisiones Técnicas Clave
