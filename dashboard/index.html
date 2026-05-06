@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlobalBank Fraud Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --green: #16865b;
+      --amber: #b97805;
+      --red: #bc3a3a;
+      --blue: #276fbf;
+      --violet: #6a4bbc;
+      --shadow: 0 10px 30px rgba(22, 32, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 auto 20px;
+      max-width: 1440px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3vw, 2.25rem);
+      line-height: 1.1;
+      font-weight: 760;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      padding: 7px 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+
+    .dot.ok {
+      background: var(--green);
+    }
+
+    .dot.err {
+      background: var(--red);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .panel,
+    .metric,
+    .chart,
+    .table-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      align-self: start;
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel h2,
+    .chart h2,
+    .table-panel h2 {
+      font-size: 1rem;
+      font-weight: 720;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    input[type="file"] {
+      padding: 7px 10px;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(39, 111, 191, 0.14);
+    }
+
+    .assumptions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .assumptions .field:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .actions button:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color: #aab4c2;
+      transform: translateY(-1px);
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .progress-wrap {
+      height: 8px;
+      border-radius: 999px;
+      background: #eef1f5;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 0.2s ease;
+    }
+
+    .log {
+      min-height: 40px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 16px;
+      min-height: 116px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric .value {
+      font-size: clamp(1.35rem, 2vw, 2rem);
+      font-weight: 780;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+
+    .metric .note {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 18px;
+    }
+
+    .chart {
+      min-height: 320px;
+      padding: 18px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .table-panel {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      max-height: 380px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      border: 1px solid transparent;
+    }
+
+    .tag.aprobado {
+      color: #0f6847;
+      background: #e7f6ee;
+      border-color: #b7dfc9;
+    }
+
+    .tag.revision_manual {
+      color: #805303;
+      background: #fff4dc;
+      border-color: #efd18d;
+    }
+
+    .tag.desaprobado {
+      color: #943030;
+      background: #fdecec;
+      border-color: #f1b9b9;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 160px;
+      color: var(--muted);
+      text-align: center;
+      padding: 16px;
+    }
+
+    @media (max-width: 1120px) {
+      .layout,
+      .charts {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        padding: 14px;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .status {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .metrics,
+      .assumptions,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .actions button:first-child,
+      .assumptions .field:last-child {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1>GlobalBank Fraud Dashboard</h1>
+        <p class="subtitle">Solicitudes aprobadas, desaprobadas, revision manual, porcentaje original visible y balance con probabilidad calibrada.</p>
+      </div>
+      <div class="status" id="apiStatus">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiStatusText">API sin validar</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <h2>Entrada</h2>
+        <div class="field">
+          <label for="apiBase">API base</label>
+          <input id="apiBase" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fileInput">CSV o JSON de solicitudes</label>
+          <input id="fileInput" type="file" accept=".csv,.json,application/json,text/csv">
+        </div>
+        <div class="field">
+          <label for="maxRows">Maximo de solicitudes a evaluar</label>
+          <input id="maxRows" type="number" min="1" step="1" value="200">
+        </div>
+
+        <h2>Supuestos</h2>
+        <div class="assumptions">
+          <div class="field">
+            <label for="profitRate">Margen sano (%)</label>
+            <input id="profitRate" type="number" min="0" max="100" step="0.1" value="8">
+          </div>
+          <div class="field">
+            <label for="lossRate">Perdida fraude (%)</label>
+            <input id="lossRate" type="number" min="0" max="200" step="1" value="100">
+          </div>
+          <div class="field">
+            <label for="reviewCost">Costo por revision manual</label>
+            <input id="reviewCost" type="number" min="0" step="0.01" value="12">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="button primary" id="evaluateBtn" type="button">Evaluar lote</button>
+          <button class="button" id="demoBtn" type="button">Demo</button>
+          <button class="button" id="clearBtn" type="button">Limpiar</button>
+        </div>
+
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress" id="progressBar"></div>
+        </div>
+        <div class="log" id="logBox">Carga un archivo o usa la demo.</div>
+      </aside>
+
+      <section class="content">
+        <section class="metrics" aria-label="Metricas principales">
+          <article class="metric">
+            <div class="label">Solicitudes</div>
+            <div class="value" id="totalRequests">0</div>
+            <div class="note" id="avgPd">Prob. original promedio 0.00%</div>
+          </article>
+          <article class="metric">
+            <div class="label">Aprobadas</div>
+            <div class="value" id="approvedCount">0</div>
+            <div class="note" id="approvedAmount">Exposicion 0</div>
+          </article>
+          <article class="metric">
+            <div class="label">No aprobadas</div>
+            <div class="value" id="notApprovedCount">0</div>
+            <div class="note" id="manualRejectedSplit">Manual 0 | Desaprobadas 0</div>
+          </article>
+          <article class="metric">
+            <div class="label">Balance esperado</div>
+            <div class="value" id="netBalance">0</div>
+            <div class="note" id="manualCost">Revision manual 0</div>
+          </article>
+        </section>
+
+        <section class="charts">
+          <article class="chart">
+            <h2>Resultado por estado</h2>
+            <canvas id="statusChart" width="560" height="260"></canvas>
+            <div class="legend" id="statusLegend"></div>
+          </article>
+          <article class="chart">
+            <h2>Impacto economico</h2>
+            <canvas id="moneyChart" width="680" height="260"></canvas>
+            <div class="legend" id="moneyLegend"></div>
+          </article>
+        </section>
+
+        <section class="chart">
+          <h2>Solicitudes por banda de riesgo</h2>
+          <canvas id="bandChart" width="960" height="260"></canvas>
+          <div class="legend" id="bandLegend"></div>
+        </section>
+
+        <section class="table-panel">
+          <h2>Detalle</h2>
+          <div class="table-scroll" id="tableWrap">
+            <div class="empty">Sin resultados evaluados.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const endpoint = "/v1/solicitudes/evaluar-fraude";
+    const healthEndpoint = "/health";
+    const stateColors = {
+      aprobado: "#16865b",
+      revision_manual: "#b97805",
+      desaprobado: "#bc3a3a"
+    };
+    const bandColors = {
+      "1_MUY_BAJO": "#16865b",
+      "2_BAJO": "#46a77a",
+      "3_MEDIO": "#b97805",
+      "4_ALTO": "#d66b2a",
+      "5_MUY_ALTO": "#bc3a3a"
+    };
+    const sampleRows = [
+      {
+        solicitud_id: "DEMO-001",
+        income: 0.4,
+        name_email_similarity: 0.7743398982,
+        prev_address_months_count: -1,
+        current_address_months_count: 15,
+        days_since_request: 0.000464238,
+        intended_balcon_amount: -1.2590322156,
+        velocity_6h: 8574.7100756434,
+        velocity_24h: 7230.9552122962,
+        velocity_4w: 6329.007426711,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: -1,
+        has_other_cards: 1,
+        proposed_credit_limit: 200,
+        device_os: "linux",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-002",
+        income: 0.1,
+        name_email_similarity: 0.2882206799,
+        prev_address_months_count: -1,
+        current_address_months_count: 172,
+        days_since_request: 0.0156631629,
+        intended_balcon_amount: -1.5881115363,
+        velocity_6h: 9844.8287375103,
+        velocity_24h: 7039.4559572359,
+        velocity_4w: 6450.6811522138,
+        email_is_free: 1,
+        phone_home_valid: 1,
+        phone_mobile_valid: 1,
+        bank_months_count: 1,
+        has_other_cards: 0,
+        proposed_credit_limit: 200,
+        device_os: "linux",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-003",
+        income: 0.6,
+        name_email_similarity: 0.8036693873,
+        prev_address_months_count: -1,
+        current_address_months_count: 134,
+        days_since_request: 0.0082925681,
+        intended_balcon_amount: 34.3810459319,
+        velocity_6h: 8961.7485243082,
+        velocity_24h: 6740.4665232138,
+        velocity_4w: 6844.5289299545,
+        email_is_free: 0,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 30,
+        has_other_cards: 0,
+        proposed_credit_limit: 500,
+        device_os: "other",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-004",
+        income: 0.9,
+        name_email_similarity: 0.395831626,
+        prev_address_months_count: -1,
+        current_address_months_count: 174,
+        days_since_request: 0.0143877888,
+        intended_balcon_amount: -0.5767122629,
+        velocity_6h: 5394.352057224,
+        velocity_24h: 5022.3268604766,
+        velocity_4w: 4271.3790991794,
+        email_is_free: 0,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: -1,
+        has_other_cards: 0,
+        proposed_credit_limit: 990,
+        device_os: "macintosh",
+        keep_alive_session: 1,
+        device_distinct_emails_8w: 2
+      },
+      {
+        solicitud_id: "DEMO-005",
+        income: 0.3,
+        name_email_similarity: 0.7859896971,
+        prev_address_months_count: -1,
+        current_address_months_count: 268,
+        days_since_request: 0.0014681867,
+        intended_balcon_amount: -0.9523276478,
+        velocity_6h: 621.9839629512,
+        velocity_24h: 6098.793422966,
+        velocity_4w: 6401.2106331432,
+        email_is_free: 0,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 25,
+        has_other_cards: 0,
+        proposed_credit_limit: 1500,
+        device_os: "windows",
+        keep_alive_session: 1,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-006",
+        income: 0.9,
+        name_email_similarity: 0.4263912367,
+        prev_address_months_count: -1,
+        current_address_months_count: 150,
+        days_since_request: 0.0098458611,
+        intended_balcon_amount: 102.5838456287,
+        velocity_6h: 10168.501941219,
+        velocity_24h: 6364.1660341713,
+        velocity_4w: 5962.8531877868,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 1,
+        has_other_cards: 0,
+        proposed_credit_limit: 1500,
+        device_os: "other",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-007",
+        income: 0.6,
+        name_email_similarity: 0.1102047235,
+        prev_address_months_count: -1,
+        current_address_months_count: 145,
+        days_since_request: 0.0169088051,
+        intended_balcon_amount: -1.230691869,
+        velocity_6h: 8358.475442542,
+        velocity_24h: 5669.6169688746,
+        velocity_4w: 6644.1186889204,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 1,
+        has_other_cards: 0,
+        proposed_credit_limit: 1000,
+        device_os: "windows",
+        keep_alive_session: 1,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-008",
+        income: 0.7,
+        name_email_similarity: 0.1058555238,
+        prev_address_months_count: -1,
+        current_address_months_count: 271,
+        days_since_request: 0.023176383,
+        intended_balcon_amount: -0.6950248139,
+        velocity_6h: 2389.7900649423,
+        velocity_24h: 6531.5255487049,
+        velocity_4w: 6329.2805995079,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 30,
+        has_other_cards: 0,
+        proposed_credit_limit: 200,
+        device_os: "macintosh",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-009",
+        income: 0.9,
+        name_email_similarity: 0.1442342198,
+        prev_address_months_count: -1,
+        current_address_months_count: 80,
+        days_since_request: 0.002229853,
+        intended_balcon_amount: -0.6503915386,
+        velocity_6h: 7501.3546397919,
+        velocity_24h: 4899.0137188127,
+        velocity_4w: 4813.7653309974,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: 1,
+        has_other_cards: 0,
+        proposed_credit_limit: 2000,
+        device_os: "windows",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      },
+      {
+        solicitud_id: "DEMO-010",
+        income: 0.9,
+        name_email_similarity: 0.066043631,
+        prev_address_months_count: -1,
+        current_address_months_count: 65,
+        days_since_request: 0.0193855801,
+        intended_balcon_amount: -1.1693222474,
+        velocity_6h: 1308.7695691063,
+        velocity_24h: 4671.1776422502,
+        velocity_4w: 5889.7758904764,
+        email_is_free: 1,
+        phone_home_valid: 0,
+        phone_mobile_valid: 1,
+        bank_months_count: -1,
+        has_other_cards: 0,
+        proposed_credit_limit: 1500,
+        device_os: "windows",
+        keep_alive_session: 0,
+        device_distinct_emails_8w: 1
+      }
+    ];
+
+    let loadedRows = [];
+    let results = [];
+
+    const refs = {
+      apiBase: document.getElementById("apiBase"),
+      fileInput: document.getElementById("fileInput"),
+      maxRows: document.getElementById("maxRows"),
+      profitRate: document.getElementById("profitRate"),
+      lossRate: document.getElementById("lossRate"),
+      reviewCost: document.getElementById("reviewCost"),
+      evaluateBtn: document.getElementById("evaluateBtn"),
+      demoBtn: document.getElementById("demoBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      progressBar: document.getElementById("progressBar"),
+      logBox: document.getElementById("logBox"),
+      apiDot: document.getElementById("apiDot"),
+      apiStatusText: document.getElementById("apiStatusText"),
+      totalRequests: document.getElementById("totalRequests"),
+      avgPd: document.getElementById("avgPd"),
+      approvedCount: document.getElementById("approvedCount"),
+      approvedAmount: document.getElementById("approvedAmount"),
+      notApprovedCount: document.getElementById("notApprovedCount"),
+      manualRejectedSplit: document.getElementById("manualRejectedSplit"),
+      netBalance: document.getElementById("netBalance"),
+      manualCost: document.getElementById("manualCost"),
+      statusChart: document.getElementById("statusChart"),
+      moneyChart: document.getElementById("moneyChart"),
+      bandChart: document.getElementById("bandChart"),
+      statusLegend: document.getElementById("statusLegend"),
+      moneyLegend: document.getElementById("moneyLegend"),
+      bandLegend: document.getElementById("bandLegend"),
+      tableWrap: document.getElementById("tableWrap")
+    };
+
+    refs.apiBase.value = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+
+    function apiUrl(path) {
+      const base = refs.apiBase.value.trim().replace(/\/$/, "");
+      return `${base}${path}`;
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat("es-PE", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function number(value) {
+      return new Intl.NumberFormat("es-PE").format(Number.isFinite(value) ? value : 0);
+    }
+
+    function percent(value) {
+      return new Intl.NumberFormat("es-PE", {
+        style: "percent",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function setLog(message) {
+      refs.logBox.textContent = message;
+    }
+
+    function setProgress(done, total) {
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      refs.progressBar.style.width = `${pct}%`;
+    }
+
+    function coerceValue(raw) {
+      const value = String(raw ?? "").trim();
+      if (value === "") return null;
+      if (/^(true|false)$/i.test(value)) return value.toLowerCase() === "true";
+      if (/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(value)) return Number(value);
+      return value;
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          if (row.some((item) => String(item).trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some((item) => String(item).trim() !== "")) rows.push(row);
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((item) => String(item).trim());
+      return rows.slice(1).map((items, index) => {
+        const parsed = {};
+        headers.forEach((header, colIndex) => {
+          if (header) parsed[header] = coerceValue(items[colIndex]);
+        });
+        if (!parsed.solicitud_id) parsed.solicitud_id = `CSV-${String(index + 1).padStart(5, "0")}`;
+        return parsed;
+      });
+    }
+
+    function parseJson(text) {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed.solicitudes)) return parsed.solicitudes;
+      if (parsed.solicitud) return [parsed.solicitud];
+      return [parsed];
+    }
+
+    function cleanRow(row, index) {
+      const next = {};
+      Object.entries(row).forEach(([key, value]) => {
+        const cleanKey = String(key).trim();
+        if (!cleanKey) return;
+        next[cleanKey] = typeof value === "string" ? coerceValue(value) : value;
+      });
+      if (!next.solicitud_id) next.solicitud_id = `SOL-${String(index + 1).padStart(5, "0")}`;
+      return next;
+    }
+
+    async function handleFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const text = await file.text();
+      const parsed = file.name.toLowerCase().endsWith(".json") ? parseJson(text) : parseCsv(text);
+      loadedRows = parsed.map(cleanRow);
+      results = [];
+      setProgress(0, 1);
+      render();
+      setLog(`${number(loadedRows.length)} solicitudes cargadas desde ${file.name}.`);
+    }
+
+    async function checkApi() {
+      refs.apiDot.className = "dot";
+      refs.apiStatusText.textContent = "Validando API";
+      try {
+        const response = await fetch(apiUrl(healthEndpoint));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const body = await response.json();
+        refs.apiDot.className = "dot ok";
+        refs.apiStatusText.textContent = `${body.modelo ?? "API"} disponible`;
+      } catch (error) {
+        refs.apiDot.className = "dot err";
+        refs.apiStatusText.textContent = "API no disponible";
+      }
+    }
+
+    async function evaluateOne(row, index) {
+      const solicitudId = row.solicitud_id ?? `SOL-${index + 1}`;
+      const payload = {
+        solicitud_id: String(solicitudId),
+        solicitud: row
+      };
+      const response = await fetch(apiUrl(endpoint), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(body.detail || `HTTP ${response.status}`);
+      }
+
+      return {
+        solicitud: row,
+        solicitud_id: body.solicitud_id ?? solicitudId,
+        estado_solicitud: body.estado_solicitud,
+        banda_riesgo: body.banda_riesgo,
+        accion_modelo: body.accion_modelo,
+        probabilidad_fraude: Number(body.probabilidad_fraude),
+        probabilidad_fraude_calibrada: Number(body.probabilidad_fraude_calibrada ?? body.probabilidad_fraude)
+      };
+    }
+
+    async function evaluateBatch() {
+      if (!loadedRows.length) {
+        setLog("No hay solicitudes cargadas.");
+        return;
+      }
+
+      refs.evaluateBtn.disabled = true;
+      results = [];
+      render();
+
+      const maxRows = Math.max(1, Number(refs.maxRows.value) || loadedRows.length);
+      const rows = loadedRows.slice(0, maxRows);
+      let done = 0;
+      let failed = 0;
+      const concurrency = Math.min(6, rows.length);
+      let cursor = 0;
+
+      setProgress(0, rows.length);
+      setLog(`Evaluando ${number(rows.length)} solicitudes...`);
+
+      async function worker() {
+        while (cursor < rows.length) {
+          const index = cursor;
+          cursor += 1;
+          try {
+            const result = await evaluateOne(rows[index], index);
+            results.push(result);
+          } catch (error) {
+            failed += 1;
+            results.push({
+              solicitud: rows[index],
+              solicitud_id: rows[index].solicitud_id ?? `SOL-${index + 1}`,
+              estado_solicitud: "error",
+              banda_riesgo: "ERROR",
+              accion_modelo: String(error.message || error),
+              probabilidad_fraude: 0,
+              probabilidad_fraude_calibrada: 0
+            });
+          } finally {
+            done += 1;
+            setProgress(done, rows.length);
+            if (done % 10 === 0 || done === rows.length) {
+              setLog(`Evaluadas ${number(done)} de ${number(rows.length)} solicitudes.`);
+              render();
+            }
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, worker));
+      results.sort((a, b) => String(a.solicitud_id).localeCompare(String(b.solicitud_id)));
+      render();
+      refs.evaluateBtn.disabled = false;
+      setLog(failed ? `Terminado con ${number(failed)} errores.` : "Evaluacion terminada.");
+      checkApi();
+    }
+
+    function assumptions() {
+      return {
+        profitRate: Math.max(0, Number(refs.profitRate.value) || 0) / 100,
+        lossRate: Math.max(0, Number(refs.lossRate.value) || 0) / 100,
+        reviewCost: Math.max(0, Number(refs.reviewCost.value) || 0)
+      };
+    }
+
+    function limitOf(row) {
+      const value = Number(row.proposed_credit_limit ?? row.credit_limit ?? row.limite_credito ?? 0);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function summarize() {
+      const valid = results.filter((item) => item.estado_solicitud !== "error");
+      const states = { aprobado: 0, revision_manual: 0, desaprobado: 0 };
+      const bands = {
+        "1_MUY_BAJO": 0,
+        "2_BAJO": 0,
+        "3_MEDIO": 0,
+        "4_ALTO": 0,
+        "5_MUY_ALTO": 0
+      };
+      const econ = {
+        revenue: 0,
+        approvedLoss: 0,
+        avoidedLoss: 0,
+        manualCost: 0,
+        approvedExposure: 0,
+        net: 0
+      };
+      const config = assumptions();
+      let pdSum = 0;
+
+      valid.forEach((item) => {
+        const state = item.estado_solicitud;
+        const pdOriginal = Number(item.probabilidad_fraude) || 0;
+        const pdEconomica = Number(item.probabilidad_fraude_calibrada ?? item.probabilidad_fraude) || 0;
+        const limit = limitOf(item.solicitud);
+        pdSum += pdOriginal;
+
+        if (states[state] !== undefined) states[state] += 1;
+        if (bands[item.banda_riesgo] !== undefined) bands[item.banda_riesgo] += 1;
+
+        if (state === "aprobado") {
+          econ.approvedExposure += limit;
+          econ.revenue += (1 - pdEconomica) * limit * config.profitRate;
+          econ.approvedLoss += pdEconomica * limit * config.lossRate;
+        } else if (state === "desaprobado") {
+          econ.avoidedLoss += pdEconomica * limit * config.lossRate;
+        } else if (state === "revision_manual") {
+          econ.manualCost += config.reviewCost;
+        }
+      });
+
+      econ.net = econ.revenue + econ.avoidedLoss - econ.approvedLoss - econ.manualCost;
+      return {
+        total: valid.length,
+        errors: results.length - valid.length,
+        states,
+        bands,
+        econ,
+        avgPd: valid.length ? pdSum / valid.length : 0
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const parentWidth = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+      const height = Number(canvas.getAttribute("height")) || 260;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(parentWidth * ratio);
+      canvas.height = Math.floor(height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, width: parentWidth, height };
+    }
+
+    function clearCanvas(canvas) {
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+      return { ctx, width, height };
+    }
+
+    function drawEmpty(canvas, text) {
+      const { ctx, width, height } = clearCanvas(canvas);
+      ctx.fillStyle = "#667085";
+      ctx.font = "14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(text, width / 2, height / 2);
+    }
+
+    function drawDonut(canvas, items) {
+      const total = items.reduce((sum, item) => sum + item.value, 0);
+      if (!total) {
+        drawEmpty(canvas, "Sin datos");
+        return;
+      }
+
+      const { ctx, width, height } = clearCanvas(canvas);
+      const radius = Math.min(width, height) * 0.34;
+      const cx = width / 2;
+      const cy = height / 2;
+      let start = -Math.PI / 2;
+
+      items.forEach((item) => {
+        const angle = (item.value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        start += angle;
+      });
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+
+      ctx.fillStyle = "#17202a";
+      ctx.textAlign = "center";
+      ctx.font = "700 26px system-ui, sans-serif";
+      ctx.fillText(number(total), cx, cy - 2);
+      ctx.fillStyle = "#667085";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("solicitudes", cx, cy + 20);
+    }
+
+    function drawBars(canvas, items) {
+      if (!items.some((item) => item.value !== 0)) {
+        drawEmpty(canvas, "Sin datos");
+        return;
+      }
+
+      const { ctx, width, height } = clearCanvas(canvas);
+      const pad = { top: 14, right: 110, bottom: 18, left: 150 };
+      const chartWidth = Math.max(120, width - pad.left - pad.right);
+      const barHeight = Math.min(34, (height - pad.top - pad.bottom) / Math.max(items.length, 1) - 10);
+      const maxAbs = Math.max(...items.map((item) => Math.abs(item.value)), 1);
+      const zeroX = pad.left + (items.some((item) => item.value < 0) ? chartWidth / 2 : 0);
+      const scale = items.some((item) => item.value < 0) ? chartWidth / 2 / maxAbs : chartWidth / maxAbs;
+
+      ctx.strokeStyle = "#d9dee7";
+      ctx.beginPath();
+      ctx.moveTo(zeroX, pad.top);
+      ctx.lineTo(zeroX, height - pad.bottom);
+      ctx.stroke();
+
+      items.forEach((item, index) => {
+        const y = pad.top + index * (barHeight + 12) + 4;
+        const rawWidth = item.value * scale;
+        const x = rawWidth >= 0 ? zeroX : zeroX + rawWidth;
+        const w = Math.abs(rawWidth);
+
+        ctx.fillStyle = "#667085";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(item.label, pad.left - 12, y + barHeight * 0.66);
+
+        ctx.fillStyle = item.color;
+        roundRect(ctx, x, y, Math.max(2, w), barHeight, 5);
+        ctx.fill();
+
+        ctx.fillStyle = "#17202a";
+        ctx.textAlign = rawWidth >= 0 ? "left" : "right";
+        const textX = rawWidth >= 0 ? x + w + 8 : x - 8;
+        ctx.fillText(item.format ? item.format(item.value) : number(item.value), textX, y + barHeight * 0.66);
+      });
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, height / 2, Math.abs(width) / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function legend(container, items) {
+      container.innerHTML = items.map((item) => `
+        <span class="legend-item">
+          <span class="swatch" style="background:${item.color}"></span>
+          <span>${item.label}: ${item.format ? item.format(item.value) : number(item.value)}</span>
+        </span>
+      `).join("");
+    }
+
+    function renderTable() {
+      if (!results.length) {
+        refs.tableWrap.innerHTML = '<div class="empty">Sin resultados evaluados.</div>';
+        return;
+      }
+
+      const rows = results.slice(0, 300).map((item) => {
+        const limit = limitOf(item.solicitud);
+        const state = item.estado_solicitud;
+        const stateLabel = state === "revision_manual"
+          ? "Revision manual"
+          : state === "desaprobado"
+            ? "Desaprobado"
+            : state === "aprobado"
+              ? "Aprobado"
+              : "Error";
+        const tagClass = ["aprobado", "revision_manual", "desaprobado"].includes(state) ? state : "desaprobado";
+
+        return `
+          <tr>
+            <td>${item.solicitud_id}</td>
+            <td><span class="tag ${tagClass}">${stateLabel}</span></td>
+            <td>${item.banda_riesgo}</td>
+            <td>${percent(item.probabilidad_fraude)}</td>
+            <td>${money(limit)}</td>
+            <td>${item.accion_modelo}</td>
+          </tr>
+        `;
+      }).join("");
+
+      refs.tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Solicitud</th>
+              <th>Estado</th>
+              <th>Banda</th>
+              <th>Prob. original</th>
+              <th>Limite</th>
+              <th>Accion</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function render() {
+      const summary = summarize();
+      const rejected = summary.states.desaprobado;
+      const manual = summary.states.revision_manual;
+      const approved = summary.states.aprobado;
+
+      refs.totalRequests.textContent = number(summary.total);
+      refs.avgPd.textContent = `Prob. original promedio ${percent(summary.avgPd)}`;
+      refs.approvedCount.textContent = number(approved);
+      refs.approvedAmount.textContent = `Exposicion ${money(summary.econ.approvedExposure)}`;
+      refs.notApprovedCount.textContent = number(manual + rejected);
+      refs.manualRejectedSplit.textContent = `Manual ${number(manual)} | Desaprobadas ${number(rejected)}`;
+      refs.netBalance.textContent = money(summary.econ.net);
+      refs.manualCost.textContent = `PD calibrada | Revision manual ${money(summary.econ.manualCost)}`;
+
+      const statusItems = [
+        { label: "Aprobadas", value: approved, color: stateColors.aprobado },
+        { label: "Revision manual", value: manual, color: stateColors.revision_manual },
+        { label: "Desaprobadas", value: rejected, color: stateColors.desaprobado }
+      ];
+      drawDonut(refs.statusChart, statusItems);
+      legend(refs.statusLegend, statusItems);
+
+      const moneyItems = [
+        { label: "Ganancia aprobados", value: summary.econ.revenue, color: "#16865b", format: money },
+        { label: "Fraude evitado", value: summary.econ.avoidedLoss, color: "#276fbf", format: money },
+        { label: "Perdida aprobados", value: -summary.econ.approvedLoss, color: "#bc3a3a", format: money },
+        { label: "Costo manual", value: -summary.econ.manualCost, color: "#b97805", format: money },
+        { label: "Balance", value: summary.econ.net, color: "#6a4bbc", format: money }
+      ];
+      drawBars(refs.moneyChart, moneyItems);
+      legend(refs.moneyLegend, moneyItems);
+
+      const bandItems = Object.entries(summary.bands).map(([label, value]) => ({
+        label,
+        value,
+        color: bandColors[label] || "#667085"
+      }));
+      drawBars(refs.bandChart, bandItems);
+      legend(refs.bandLegend, bandItems);
+      renderTable();
+    }
+
+    refs.fileInput.addEventListener("change", handleFile);
+    refs.evaluateBtn.addEventListener("click", evaluateBatch);
+    refs.demoBtn.addEventListener("click", () => {
+      loadedRows = sampleRows.map(cleanRow);
+      results = [];
+      setProgress(0, 1);
+      setLog(`${number(loadedRows.length)} solicitudes demo cargadas.`);
+      render();
+    });
+    refs.clearBtn.addEventListener("click", () => {
+      loadedRows = [];
+      results = [];
+      refs.fileInput.value = "";
+      setProgress(0, 1);
+      setLog("Carga un archivo o usa la demo.");
+      render();
+    });
+
+    [refs.profitRate, refs.lossRate, refs.reviewCost].forEach((input) => {
+      input.addEventListener("input", render);
+    });
+    refs.apiBase.addEventListener("change", checkApi);
+    window.addEventListener("resize", render);
+
+    render();
+    checkApi();
+  </script>
+</body>
+</html>
